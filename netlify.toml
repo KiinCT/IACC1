@@ -1,6 +1,6 @@
 [build]
   base = "frontend"
-  command = "npm run write:env && npm ci && npm run build"
+  command = "npm run write:env && npm install && npm run build"
   publish = "dist/mixtiles-frontend"
 
 [[redirects]]
