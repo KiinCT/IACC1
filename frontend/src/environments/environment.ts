@@ -5,8 +5,7 @@ declare global {
 }
 
 export const environment = {
-  supabaseUrl: window.__env?.SUPABASE_URL || '',
-  supabaseAnonKey: window.__env?.SUPABASE_ANON_KEY || '',
-  // Optional: set to true to use public buckets (recommended for MVP).
+  supabaseUrl: (window as any).__env?.['SUPABASE_URL'] || '',
+  supabaseAnonKey: (window as any).__env?.['SUPABASE_ANON_KEY'] || '',
   supabaseStoragePublic: true,
 };
