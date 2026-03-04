@@ -1,0 +1,185 @@
+<div class="flow-shell">
+  <header class="top-header">
+    <button type="button" class="ghost-btn" (click)="goBack()">← Back</button>
+
+    <div class="brand">IACC</div>
+
+    <button
+      *ngIf="step < 2"
+      type="button"
+      class="ghost-btn ghost-btn-primary"
+      (click)="continueFlow()"
+      [disabled]="!canContinue || loading"
+    >
+      Continue
+    </button>
+
+    <span *ngIf="step === 2" class="header-spacer"></span>
+  </header>
+
+  <main class="screen-content">
+    <!-- STEP 0: WORKSPACE -->
+    <section *ngIf="step === 0" class="workspace-screen">
+      <input
+        #workspaceInput
+        class="hidden-input"
+        type="file"
+        multiple
+        accept="image/*"
+        (change)="onFileChange($event)"
+      />
+
+      <div class="photo-grid" *ngIf="previews.length; else emptyState">
+        <div class="photo-tile" *ngFor="let item of previews; index as i">
+          <img [src]="item.url" alt="Selected photo" />
+          <button type="button" (click)="removePhoto(i)">✕</button>
+        </div>
+      </div>
+
+      <ng-template #emptyState>
+        <div class="empty-grid">Add photos to begin your design.</div>
+      </ng-template>
+
+      <div class="workspace-bottom">
+        <div class="workspace-meta">
+          <p>{{ orderState.qty }} photos selected</p>
+          <span *ngIf="hasPricing">{{ orderState.total | number }} đ</span>
+        </div>
+
+        <div class="workspace-actions">
+          <button type="button" class="mini-circle" (click)="openPicker(workspaceInput)">+</button>
+
+          <button
+            type="button"
+            class="continue-pill"
+            (click)="continueFlow()"
+            [disabled]="!canContinue || loading"
+          >
+            Continue
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1: SIZE -->
+    <section *ngIf="step === 1" class="size-screen">
+      <h1>Choose your tile size</h1>
+      <p>Select one format for all uploaded photos.</p>
+
+      <div class="summary-strip">
+        <div>
+          <span>Photos</span>
+          <strong>{{ orderState.qty }}</strong>
+        </div>
+        <div>
+          <span>Total</span>
+          <strong>{{ orderState.total | number }} đ</strong>
+        </div>
+      </div>
+
+      <div class="size-grid">
+        <button
+          type="button"
+          class="size-tile"
+          *ngFor="let size of sizeOptions"
+          [class.selected]="selectedSize?.label === size.label"
+          (click)="selectSize(size)"
+        >
+          <strong>{{ size.label }}</strong>
+          <span>{{ size.unitPrice | number }} đ per tile</span>
+        </button>
+      </div>
+
+      <div class="size-footer">
+        <button
+          type="button"
+          class="continue-pill"
+          (click)="continueFlow()"
+          [disabled]="!canContinue || loading"
+        >
+          Continue
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: CHECKOUT -->
+    <section *ngIf="step === 2" class="checkout-screen">
+      <h1>Checkout</h1>
+      <p>One last step and your order is ready.</p>
+
+      <div class="summary-strip">
+        <div>
+          <span>Photos</span>
+          <strong>{{ orderState.qty }}</strong>
+        </div>
+        <div>
+          <span>Size</span>
+          <strong>{{ selectedSize?.label || '-' }}</strong>
+        </div>
+        <div>
+          <span>Total</span>
+          <strong>{{ orderState.total | number }} đ</strong>
+        </div>
+      </div>
+
+      <form class="checkout-form" [formGroup]="shippingForm">
+        <label>
+          Full name
+          <input formControlName="fullName" />
+        </label>
+
+        <label>
+          Phone number
+          <input formControlName="phone" />
+        </label>
+
+        <label>
+          Address
+          <input formControlName="address" />
+        </label>
+
+        <label>
+          City / Province
+          <input formControlName="provinceCity" />
+        </label>
+
+        <label>
+          Email
+          <input formControlName="email" />
+        </label>
+
+        <label>
+          Note
+          <textarea rows="3" formControlName="note"></textarea>
+        </label>
+
+        <div class="payments">
+          <label>
+            <input type="radio" formControlName="paymentMethod" value="cod" />
+            Cash on delivery
+          </label>
+
+          <label>
+            <input type="radio" formControlName="paymentMethod" value="bank_transfer" />
+            Bank transfer
+          </label>
+        </div>
+
+        <div class="bank-note" *ngIf="selectedPaymentMethod === 'bank_transfer'">
+          <p><strong>Bank:</strong> Vietcombank - 0123456789 - IACC Studio</p>
+          <p><strong>Transfer note:</strong> {{ transferNote }}</p>
+        </div>
+      </form>
+
+      <div class="notice" *ngIf="notice" [class.error]="noticeType === 'error'">
+        {{ notice }}
+      </div>
+
+      <div class="checkout-actions">
+        <button type="button" class="continue-pill" (click)="placeOrder()" [disabled]="loading">
+          {{ loading ? 'Placing order...' : 'Place Order' }}
+        </button>
+      </div>
+    </section>
+  </main>
+</div>

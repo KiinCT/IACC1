@@ -1,0 +1,26 @@
+<div class="start-screen">
+  <a href="/admin/login" class="admin-link">Admin</a>
+
+  <div class="brand">IACC</div>
+
+  <div class="start-center">
+    <button
+      class="start-circle"
+      type="button"
+      aria-label="Start creating"
+      (click)="fileInput.click()"
+    >
+      <span>+</span>
+    </button>
+    <p>Start Creating</p>
+  </div>
+
+  <input
+    #fileInput
+    class="hidden-input"
+    type="file"
+    multiple
+    accept="image/*"
+    (change)="onStartFiles($event)"
+  />
+</div>
